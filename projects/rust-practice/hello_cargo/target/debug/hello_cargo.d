@@ -1,0 +1,1 @@
+/home/adminti/Desktop/Varshini/Course_Work/Aureate/aureate-varshini-1/projects/rust-practice/hello_cargo/target/debug/hello_cargo: /home/adminti/Desktop/Varshini/Course_Work/Aureate/aureate-varshini-1/projects/rust-practice/hello_cargo/src/main.rs
