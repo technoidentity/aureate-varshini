@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs,lib, ... }:
 {
   # https://devenv.sh/languages/rust/
   languages.rust = {
@@ -17,6 +17,10 @@
     mold.enable = pkgs.stdenv.hostPlatform.isLinux;
     lld.enable = pkgs.stdenv.hostPlatform.isDarwin;
   };
+  # Temporary workaround for the rust-overlay linker bug.
+  # https://github.com/oxalica/rust-overlay/issues/264
+  # Temporary workaround for the rust-overlay linker bug.
+  env.NIX_LD_USE_RESPONSE_FILE = lib.mkForce "0";
 
   # Writes .devcontainer.json on `devenv shell`, so VS Code / `devcontainer up`
   # can open this project in a container running the same devenv shell.
