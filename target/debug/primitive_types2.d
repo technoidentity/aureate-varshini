@@ -1,0 +1,1 @@
+/home/adminti/Desktop/Varshini/Course_Work/Aureate/aureate-varshini-1/projects/rustlings/target/debug/primitive_types2: /home/adminti/Desktop/Varshini/Course_Work/Aureate/aureate-varshini-1/projects/rustlings/exercises/04_primitive_types/primitive_types2.rs

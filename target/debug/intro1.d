@@ -1,0 +1,1 @@
+/home/adminti/Desktop/Varshini/Course_Work/Aureate/aureate-varshini-1/projects/rustlings/target/debug/intro1: /home/adminti/Desktop/Varshini/Course_Work/Aureate/aureate-varshini-1/projects/rustlings/exercises/00_intro/intro1.rs
