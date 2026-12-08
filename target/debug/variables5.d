@@ -1,1 +1,0 @@
-/home/adminti/Desktop/Varshini/Course_Work/Aureate/aureate-varshini-1/projects/rustlings/target/debug/variables5: /home/adminti/Desktop/Varshini/Course_Work/Aureate/aureate-varshini-1/projects/rustlings/exercises/01_variables/variables5.rs
