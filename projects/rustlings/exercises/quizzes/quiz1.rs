@@ -10,7 +10,17 @@
 
 // TODO: Write a function that calculates the price of an order of apples given
 // the quantity bought.
+<<<<<<< HEAD
 // fn calculate_price_of_apples(???) -> ??? { ??? }
+=======
+fn calculate_price_of_apples(order: u32) -> u32 { 
+    if order > 40 {
+        order * 1
+    } else {
+        order * 2
+    }
+ }
+>>>>>>> 4300c9bdc1cf43ce4e47173f58b06cdb0c5e15a2
 
 fn main() {
     // You can optionally experiment here.

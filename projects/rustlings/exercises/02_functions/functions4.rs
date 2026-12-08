@@ -8,7 +8,11 @@ fn is_even(num: i64) -> bool {
 }
 
 // TODO: Fix the function signature.
+<<<<<<< HEAD
 fn sale_price(price: i64) -> {
+=======
+fn sale_price(price: i64) -> i64 {
+>>>>>>> 4300c9bdc1cf43ce4e47173f58b06cdb0c5e15a2
     if is_even(price) {
         price - 10
     } else {
