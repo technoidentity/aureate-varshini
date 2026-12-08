@@ -4,10 +4,7 @@ fn vec_loop(input: &[i32]) -> Vec<i32> {
     for element in input {
         // TODO: Multiply each element in the `input` slice by 2 and push it to
         // the `output` vector.
-<<<<<<< HEAD
-=======
         output.push(element*2);
->>>>>>> 4300c9bdc1cf43ce4e47173f58b06cdb0c5e15a2
     }
 
     output
@@ -28,11 +25,7 @@ fn vec_map(input: &[i32]) -> Vec<i32> {
     input
         .iter()
         .map(|element| {
-<<<<<<< HEAD
-            // ???
-=======
             element*2
->>>>>>> 4300c9bdc1cf43ce4e47173f58b06cdb0c5e15a2
         })
         .collect()
 }
