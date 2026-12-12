@@ -1,0 +1,337 @@
+# Unit 3 — Git: Advanced Concepts
+## Complete Quick Revision Notes
+
+### 1. Git Fundamentals
+
+- **Git** → Distributed version control system.
+- **Repository** → Project containing Git history.
+- **Working tree** → Files currently being edited.
+- **Staging area (index)** → Changes selected for the next commit.
+- **Commit** → Snapshot of staged changes.
+- **HEAD** → Pointer to the current checkout, usually a branch.
+- **SHA/hash** → Identifier of a Git object.
+
+**Git workflow:**
+
+```text
+Working Tree → Staging Area → Local Repository → Remote
+             git add       git commit          git push
+```
+
+| Command | Purpose |
+|---|---|
+| `git init` | Initialize repository |
+| `git clone URL` | Clone remote repository |
+| `git status` | Check working tree |
+| `git add .` | Stage changes |
+| `git commit -m "message"` | Create commit |
+| `git diff` | Unstaged changes |
+| `git diff --staged` | Staged changes |
+| `git log --oneline` | Compact commit history |
+| `git log --oneline --graph --all` | Visualize branches and history |
+
+### 2. Branching
+
+A **branch** is a movable pointer to a commit, allowing independent development.
+
+| Command | Purpose |
+|---|---|
+| `git branch` | List local branches |
+| `git branch -a` | List local and remote-tracking branches |
+| `git branch -vv` | Show branches and upstream tracking |
+| `git switch -c feature` | Create and switch branch |
+| `git switch main` | Switch to main |
+| `git branch -m new-name` | Rename current branch |
+| `git branch -d feature` | Delete merged branch |
+| `git branch -D feature` | Force-delete local branch |
+
+```bash
+git switch main
+git switch -c feature/login
+```
+
+**Remember:** Switching branches updates HEAD and may change working-tree files.
+
+### 3. Merging
+
+**Merge** → Integrates changes from another branch into the currently checked-out branch.
+
+**Two types:**
+
+| Fast-forward Merge | Three-way Merge |
+|---|---|
+| No divergent commits | Branch histories diverged |
+| Moves branch pointer forward | Combines histories using a common ancestor |
+| No merge commit needed | Usually creates merge commit |
+
+```bash
+git switch main
+git merge feature/login
+```
+
+Useful commands:
+
+```bash
+git merge --no-ff feature/login  # Force merge commit
+git merge --abort               # Cancel merge in progress
+```
+
+**Remember:** Git merges *into the currently checked-out branch*.
+
+### 4. Rebasing
+
+**Rebase** → Reapplies commits from your branch onto a new base, creating new commit hashes.
+
+```bash
+git switch feature/login
+git rebase main
+```
+
+**Merge vs Rebase:**
+
+| Merge | Rebase |
+|---|---|
+| Preserves existing commits | Rewrites rebased commits |
+| Can create merge commit | Produces linear history |
+| Suitable for shared histories | Useful for local/private feature branches |
+
+**Important commands:**
+
+```bash
+git rebase main
+git rebase --continue
+git rebase --abort
+git rebase --skip
+```
+
+**Golden rule:** Avoid rebasing commits already shared with others unless the team has explicitly coordinated the history rewrite.
+
+### 5. Interactive Rebase
+
+Used to clean up local commit history before sharing it.
+
+```bash
+git rebase -i HEAD~3
+```
+
+| Action | Purpose |
+|---|---|
+| `pick` | Keep commit |
+| `reword` | Change commit message |
+| `edit` | Stop to amend commit |
+| `squash` | Combine commits and edit message |
+| `fixup` | Combine commits, discard selected message |
+| `drop` | Remove commit |
+
+**Remember:** Interactive rebase rewrites commit history. Use carefully.
+
+### 6. Remote Repositories
+
+A **remote repository** is another copy of your project, commonly hosted on GitHub.
+
+- `origin` → Conventional default remote name.
+- `origin/main` → Local remote-tracking reference.
+- **Upstream** → Branch associated with your current local branch.
+
+| Command | Purpose |
+|---|---|
+| `git remote -v` | View remote repositories |
+| `git remote add origin URL` | Add remote |
+| `git fetch origin` | Download remote updates |
+| `git pull` | Fetch and integrate updates |
+| `git push` | Upload commits |
+| `git push -u origin feature` | Push and set upstream |
+| `git branch -vv` | Inspect upstream tracking |
+| `git remote remove origin` | Remove remote configuration |
+
+**Fetch vs Pull vs Push:**
+
+```text
+fetch → Download remote data, don't merge
+pull  → Fetch + merge/rebase (depending on config)
+push  → Upload local commits
+```
+
+```bash
+git fetch origin
+git merge origin/main
+```
+
+Equivalent to fetching and merging `origin/main` when using the appropriate pull configuration.
+
+**Remember:** `git fetch` does not modify your current branch's commits.
+
+### 7. Conflict Resolution
+
+A **merge conflict** occurs when Git cannot automatically reconcile changes, such as overlapping edits or modify/delete conflicts.
+
+**Conflict markers:**
+
+```text
+<<<<<<< HEAD
+Local changes
+=======
+Incoming changes
+>>>>>>> feature/login
+```
+
+**Resolve a merge conflict:**
+
+```bash
+git status                 # Identify conflicting files
+# Edit files and remove conflict markers
+git add conflicted-file.txt
+git merge --continue       # Complete merge
+```
+
+**Abort merge:**
+
+```bash
+git merge --abort
+```
+
+**Resolve a rebase conflict:**
+
+```bash
+git status
+# Resolve conflicting files
+git add conflicted-file.txt
+git rebase --continue
+```
+
+**Abort rebase:**
+
+```bash
+git rebase --abort
+```
+
+**Remember:** Resolve content → Stage files → Continue merge/rebase. During rebase, `HEAD` usually represents the new base plus already replayed commits, not necessarily your original branch.
+
+### 8. Undoing Changes & Recovery
+
+| Command | Purpose |
+|---|---|
+| `git restore file` | Discard unstaged changes |
+| `git restore --staged file` | Unstage changes |
+| `git commit --amend` | Modify last commit |
+| `git revert HASH` | Create commit reversing another commit |
+| `git reset --soft HEAD~1` | Move HEAD back; retain staged changes |
+| `git reset --hard HASH` | Reset tracked files and history (dangerous) |
+| `git reflog` | Inspect local reference movements |
+| `git cherry-pick HASH` | Apply another commit's changes |
+| `git stash` | Temporarily save working changes |
+| `git stash pop` | Reapply stash and remove entry on success |
+
+**Important differences:**
+
+- `restore` → Restore working-tree or index content.
+- `revert` → Safely reverse a commit through a new commit.
+- `reset` → Move a branch/HEAD; may discard changes.
+- `reflog` → Helps locate previous local commits.
+- `cherry-pick` → Copy a commit's changes onto another branch.
+
+**Remember:** Prefer `git revert` over rewriting shared history.
+
+### 9. GitHub — Pull Requests
+
+**Pull Request (PR)** → Request to merge changes from one branch into another.
+
+Standard workflow:
+
+```bash
+git switch main
+git pull origin main
+git switch -c feature/task
+
+# Modify files
+git add .
+git commit -m "Implement feature"
+git push -u origin feature/task
+```
+
+Then open a PR on GitHub:
+
+```text
+feature/task → Pull Request → main
+```
+
+- **Base branch** → Destination (`main`).
+- **Compare/head branch** → Your changes (`feature/task`).
+- **Review** → Teammates inspect changes.
+- **Merge** → Incorporate approved changes.
+
+**Protected branches:** Your organization's `main` branch requires a PR rather than direct pushes.
+
+### 10. GitHub CLI — `gh`
+
+| Command | Purpose |
+|---|---|
+| `gh auth login` | Authenticate with GitHub |
+| `gh auth status` | Check authentication |
+| `gh repo view` | View repository |
+| `gh pr create` | Create pull request |
+| `gh pr status` | Check PR status |
+| `gh pr list` | List PRs |
+| `gh pr view` | View PR |
+| `gh pr checkout 12` | Check out PR #12 |
+| `gh pr checks` | Check PR status checks |
+| `gh pr merge` | Merge PR if permitted |
+
+```bash
+gh pr create --base main --head feature/task
+```
+
+**Remember:** Git manages local version history; GitHub provides remote hosting and collaborative workflows.
+
+### 11. Additional Useful Concepts
+
+| Concept | Purpose |
+|---|---|
+| `git reflog` | Recover references to earlier commits |
+| `git cherry-pick` | Apply selected commits |
+| `git stash` | Temporarily store unfinished changes |
+| `git bisect` | Locate a regression using binary search |
+| `git worktree` | Work with multiple branches in separate directories |
+| `git rerere` | Reuse recorded conflict resolutions |
+| `git rebase -i` | Clean up local commit history |
+
+These are valuable advanced tools, but **branching, merging, rebasing, remotes, and conflicts** are your Unit 3 priorities.
+
+### 12. Common Mistakes
+
+- Committing directly to protected `main`.
+- Confusing `git fetch` with `git pull`.
+- Rebasing shared branches without coordination.
+- Using `git reset --hard` without checking for valuable changes.
+- Forgetting to stage files after resolving conflicts.
+- Assuming `git push` automatically opens a PR.
+- Confusing local `main` with remote-tracking `origin/main`.
+- Forgetting that `git pull` behavior depends on configuration.
+- Force-pushing shared branches without permission.
+
+### 13. Quick Recall — Essential Commands
+
+| Command | Remember |
+|---|---|
+| `git status` | What's changed? |
+| `git diff` | What changed in files? |
+| `git add` | Stage |
+| `git commit` | Save snapshot |
+| `git log` | History |
+| `git switch` | Change branch |
+| `git branch -vv` | Check tracking |
+| `git merge` | Combine histories |
+| `git rebase` | Replay commits |
+| `git fetch` | Download updates |
+| `git pull` | Fetch + integrate |
+| `git push` | Upload commits |
+| `git merge --abort` | Cancel merge |
+| `git rebase --abort` | Cancel rebase |
+| `git rebase --continue` | Continue rebase |
+| `git restore` | Restore file |
+| `git revert` | Reverse with new commit |
+| `git reflog` | Recover history references |
+| `git cherry-pick` | Apply selected commit |
+| `gh pr create` | Open Pull Request |
+
+**Core takeaway:** Understand Git as a history of commits connected through branches. Use branches for independent work, merges or rebases for integration, remotes for collaboration, and conflict resolution to reconcile competing changes. For daily development, master **branch → commit → push → PR → review → merge**.

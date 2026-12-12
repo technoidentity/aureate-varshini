@@ -1,0 +1,210 @@
+# Unit 2 — Rust
+## Topic 2: Collections
+
+### 1. What are Collections?
+
+Collections store multiple values and allow data to be organized, accessed, and manipulated.
+
+Rust's main collection types:
+
+| Collection | Purpose |
+|---|---|
+| `Vec<T>` | Growable list of values |
+| `String` | Growable UTF-8 text |
+| `HashMap<K, V>` | Key-value pairs |
+| `HashSet<T>` | Collection of unique values |
+| Array `[T; N]` | Fixed-size sequence |
+
+**Remember:** Unlike arrays, `Vec`, `String`, and hash-based collections can grow dynamically and commonly allocate on the heap.
+
+### 2. Vectors — `Vec<T>`
+
+Vectors store values of the same type in an ordered, growable sequence.
+
+```rust
+let mut nums = vec![10, 20, 30];
+
+nums.push(40);
+nums.pop();            // Some(40)
+
+println!("{}", nums[0]);
+```
+
+| Operation | Purpose |
+|---|---|
+| `vec![]` | Create vector |
+| `.push(x)` | Add element |
+| `.pop()` | Remove last element; returns `Option<T>` |
+| `.len()` | Number of elements |
+| `.get(i)` | Safe access; returns `Option<&T>` |
+| `.remove(i)` | Remove element and shift later elements |
+| `.contains(&x)` | Check membership |
+
+**Access:**
+
+```rust
+let nums = vec![10, 20];
+
+let a = nums[0];       // Panics if index invalid
+let b = nums.get(5);   // None if index invalid
+```
+
+### 3. Strings — `String` vs `&str`
+
+| `String` | `&str` |
+|---|---|
+| Owned, growable UTF-8 text | Borrowed view of UTF-8 text |
+| Can modify contents | Cannot directly mutate through `&str` |
+| Often heap allocated | May refer to literals or owned strings |
+
+```rust
+let mut name = String::from("Rust");
+
+name.push('!');
+name.push_str(" Lang");
+
+let slice: &str = &name[..4];
+```
+
+**Remember:** Rust strings cannot be indexed by integer because UTF-8 characters have variable byte lengths.
+
+### 4. HashMap — Key-Value Pairs
+
+Stores values associated with unique keys.
+
+```rust
+use std::collections::HashMap;
+
+let mut scores = HashMap::new();
+
+scores.insert("Alice", 90);
+scores.insert("Bob", 85);
+
+let score = scores.get("Alice"); // Option<&i32>
+```
+
+| Operation | Purpose |
+|---|---|
+| `.insert(k, v)` | Add/update entry |
+| `.get(&k)` | Retrieve value |
+| `.remove(&k)` | Remove entry |
+| `.contains_key(&k)` | Check key existence |
+| `.entry(k).or_insert(v)` | Insert default if missing |
+
+**Count occurrences:**
+
+```rust
+let mut counts = HashMap::new();
+
+for word in ["rust", "git", "rust"] {
+    *counts.entry(word).or_insert(0) += 1;
+}
+```
+
+**Remember:** HashMap iteration order is not guaranteed.
+
+### 5. HashSet — Unique Values
+
+Stores only distinct elements.
+
+```rust
+use std::collections::HashSet;
+
+let mut ids = HashSet::new();
+
+ids.insert(10);
+ids.insert(20);
+ids.insert(10); // Duplicate ignored
+
+println!("{}", ids.len()); // 2
+```
+
+Useful for duplicate detection and fast membership checks.
+
+### 6. Iterating Over Collections
+
+| Syntax | Behavior |
+|---|---|
+| `.iter()` | Borrow elements immutably |
+| `.iter_mut()` | Borrow elements mutably |
+| `.into_iter()` | Consume collection when called on owned collection |
+| `for x in &items` | Iterate by shared reference |
+| `for x in &mut items` | Iterate by mutable reference |
+
+```rust
+let mut nums = vec![1, 2, 3];
+
+for n in &mut nums {
+    *n *= 2;
+}
+```
+
+**Remember:** Iteration and borrowing follow Rust's ownership rules.
+
+### 7. Ownership in Collections
+
+Collections own their stored values.
+
+```rust
+let name = String::from("Rust");
+let mut names = Vec::new();
+
+names.push(name); // Ownership moves into vector
+
+// println!("{name}"); // Compile error
+```
+
+To retain an independent copy:
+
+```rust
+let name = String::from("Rust");
+names.push(name.clone());
+```
+
+**Remember:** Adding owned, non-`Copy` values to collections typically transfers ownership.
+
+### 8. Common Collection Operations
+
+```rust
+let mut nums = vec![3, 1, 2, 2];
+
+nums.sort();          // [1, 2, 2, 3]
+nums.dedup();         // [1, 2, 3]
+nums.reverse();       // [3, 2, 1]
+nums.retain(|x| *x > 1);
+```
+
+Useful methods:
+- `.is_empty()` → Check whether collection is empty.
+- `.clear()` → Remove all elements.
+- `.extend(items)` → Add multiple elements.
+- `.collect()` → Build a collection from an iterator.
+
+### 9. Choosing the Right Collection
+
+| Requirement | Use |
+|---|---|
+| Ordered, growable elements | `Vec<T>` |
+| Fixed-size elements | `[T; N]` |
+| Text manipulation | `String` |
+| Lookup by key | `HashMap<K, V>` |
+| Unique elements | `HashSet<T>` |
+
+### 10. Quick Recall
+
+- `Vec<T>` → Growable sequence.
+- `String` → Owned UTF-8 text.
+- `&str` → Borrowed string slice.
+- `HashMap` → Key-value storage.
+- `HashSet` → Unique elements.
+- `.push()` / `.pop()` → Add/remove last element.
+- `.get()` → Safe lookup.
+- `.entry().or_insert()` → Conditional insertion.
+- `.iter()` → Shared borrowing.
+- `.iter_mut()` → Mutable borrowing.
+- `.into_iter()` → Ownership-consuming iteration on owned values.
+- `.sort()` → Sort vector.
+- `.dedup()` → Remove consecutive duplicates.
+- `.collect()` → Collect iterator values.
+
+**Core takeaway:** Choose collections based on how data is accessed and modified. Understand ownership when storing values, safe indexing with `get()`, and iteration through borrowing.

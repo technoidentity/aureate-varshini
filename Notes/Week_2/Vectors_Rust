@@ -1,0 +1,215 @@
+# Unit 2 — Rust
+## Topic 4: Vectors (`Vec<T>`)
+
+### 1. What is a Vector?
+
+- **Vector (`Vec<T>`)** → Growable collection of elements of the same type.
+- Stores elements contiguously in memory, usually on the heap.
+- Size can increase or decrease at runtime.
+- Owns the elements stored inside it.
+
+```rust
+let nums = vec![10, 20, 30];
+let empty: Vec<i32> = Vec::new();
+let zeros = vec![0; 5]; // [0, 0, 0, 0, 0]
+```
+
+**Remember:** Arrays have fixed length; vectors are growable.
+
+### 2. Essential Vector Operations
+
+| Method | Purpose |
+|---|---|
+| `push(x)` | Add element at end |
+| `pop()` | Remove last element; returns `Option<T>` |
+| `len()` | Number of elements |
+| `is_empty()` | Check if empty |
+| `get(i)` | Safe access; returns `Option<&T>` |
+| `insert(i, x)` | Insert at index |
+| `remove(i)` | Remove and shift elements |
+| `contains(&x)` | Check if element exists |
+| `clear()` | Remove all elements |
+
+```rust
+let mut nums = vec![10, 20, 30];
+
+nums.push(40);
+nums.pop();         // Some(40)
+nums.insert(1, 15); // [10, 15, 20, 30]
+nums.remove(2);     // [10, 15, 30]
+```
+
+**Remember:** `insert()` and `remove()` may shift elements and are O(n).
+
+### 3. Accessing Vector Elements
+
+```rust
+let nums = vec![10, 20, 30];
+
+let first = nums[0];       // 10
+let missing = nums.get(5); // None
+```
+
+| Indexing `[]` | `.get()` |
+|---|---|
+| Invalid index → Panic | Invalid index → `None` |
+| Convenient for known-valid index | Safer for uncertain index |
+
+```rust
+if let Some(value) = nums.get(1) {
+    println!("{value}");
+}
+```
+
+**Remember:** Use `.get()` when the index may be invalid.
+
+### 4. Iterating Over Vectors
+
+```rust
+let mut nums = vec![1, 2, 3];
+
+// Read values
+for n in &nums {
+    println!("{n}");
+}
+
+// Modify values
+for n in &mut nums {
+    *n *= 2;
+}
+
+// Transfer ownership
+for n in nums {
+    println!("{n}");
+}
+```
+
+| Syntax | Behavior |
+|---|---|
+| `&nums` | Shared borrow |
+| `&mut nums` | Mutable borrow |
+| `nums` | Consumes owned vector |
+
+**Remember:** After consuming a vector containing non-`Copy` elements through `for n in nums`, the vector cannot be used again.
+
+### 5. Ownership & Borrowing
+
+Vectors follow Rust's ownership rules.
+
+```rust
+let mut nums = vec![10, 20];
+
+let first = &nums[0];
+
+// nums.push(30); // Error if first is used afterward
+
+println!("{first}");
+```
+
+**Why?** `push()` may reallocate the vector's memory, invalidating existing references.
+
+The borrow checker prevents this.
+
+**Remember:** Avoid modifying a vector's structure while a reference to its elements is still active.
+
+### 6. Vector Capacity
+
+- **Length (`len`)** → Number of stored elements.
+- **Capacity (`capacity`)** → Number of elements that fit without reallocation.
+
+```rust
+let mut nums = Vec::with_capacity(10);
+
+nums.push(1);
+nums.push(2);
+
+println!("{}", nums.len());      // 2
+println!("{}", nums.capacity()); // At least 10
+```
+
+**Remember:** Capacity is generally greater than or equal to length.
+
+### 7. Sorting, Searching & Filtering
+
+```rust
+let mut nums = vec![4, 2, 2, 8, 1];
+
+nums.sort();              // [1, 2, 2, 4, 8]
+nums.dedup();             // [1, 2, 4, 8]
+nums.reverse();           // [8, 4, 2, 1]
+nums.retain(|x| *x > 2);  // [8, 4]
+```
+
+| Method | Purpose |
+|---|---|
+| `.sort()` | Sort ascending |
+| `.reverse()` | Reverse order |
+| `.dedup()` | Remove consecutive duplicates |
+| `.retain()` | Keep elements matching condition |
+| `.binary_search()` | Search sorted vector |
+
+**Remember:** `.dedup()` removes adjacent duplicates; sort first if you want all equal values grouped.
+
+### 8. Slices — `&[T]`
+
+A **slice** is a borrowed view into a sequence.
+
+```rust
+let nums = vec![10, 20, 30, 40];
+
+let slice = &nums[1..3]; // [20, 30]
+```
+
+- `&[T]` → Shared slice.
+- `&mut [T]` → Mutable slice.
+- Slices do not own elements.
+- Bounds must be valid.
+
+**Remember:** Prefer `&[T]` in function parameters when the function only needs to read a sequence.
+
+```rust
+fn sum(nums: &[i32]) -> i32 {
+    nums.iter().sum()
+}
+```
+
+### 9. Vec vs Array vs Slice
+
+| Feature | `Vec<T>` | `[T; N]` | `&[T]` |
+|---|---|---|---|
+| Size | Growable | Fixed | Fixed-length view |
+| Ownership | Owns elements | Owns elements | Borrows elements |
+| Storage | Heap-backed | Inline | References existing storage |
+| Can push | Yes | No | No |
+
+### 10. Common Mistakes
+
+- `nums[index]` panics for invalid indexes.
+- `.get()` returns `Option<&T>`, not `T`.
+- `pop()` returns `Option<T>`, not directly `T`.
+- `push()` requires a mutable vector.
+- Holding references while structurally modifying a vector can violate borrowing rules.
+- `.dedup()` only removes consecutive duplicates.
+- Iterating by value can consume the vector.
+- `.remove(0)` is O(n), not O(1).
+
+### 11. Quick Recall
+
+- `Vec<T>` → Growable collection.
+- `vec![]` → Create vector.
+- `push()` → Add last.
+- `pop()` → Remove last.
+- `get()` → Safe index access.
+- `len()` → Element count.
+- `capacity()` → Allocated capacity.
+- `insert()` → Insert at index.
+- `remove()` → Remove at index.
+- `.iter()` → Shared iteration.
+- `.iter_mut()` → Mutable iteration.
+- `.into_iter()` → Consuming iteration on owned vector.
+- `.sort()` → Sort.
+- `.dedup()` → Remove adjacent duplicates.
+- `.retain()` → Filter in place.
+- `&[T]` → Borrowed slice.
+
+**Core takeaway:** Vectors are Rust's primary growable sequence. Master creation, mutation, safe access, iteration, and borrowing. The most important concept is understanding how vector reallocation interacts with Rust's ownership and borrowing rules.
