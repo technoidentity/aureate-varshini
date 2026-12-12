@@ -1,1 +1,0 @@
-/home/adminti/Desktop/Varshini/Course_Work/Aureate/aureate-varshini-1/projects/rust-practice/structs/target/debug/structs: /home/adminti/Desktop/Varshini/Course_Work/Aureate/aureate-varshini-1/projects/rust-practice/structs/src/main.rs
