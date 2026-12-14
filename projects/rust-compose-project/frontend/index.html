@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Docker Compose Project</title>
+</head>
+<body>
+    <h1>Rust Docker Compose App</h1>
+
+    <h2>Visitor Counter</h2>
+
+    <p id="result">Loading...</p>
+
+    <button onclick="loadCount()">
+        Increment Counter
+    </button>
+
+    <script>
+        async function loadCount() {
+            try {
+                const response = await fetch("/api");
+
+                if (!response.ok) {
+                    throw new Error("Request failed");
+                }
+
+                const data = await response.json();
+
+                document.getElementById("result")
+                    .textContent =
+                    "Visitor count: " + data.count;
+            } catch (error) {
+                document.getElementById("result")
+                    .textContent = "API unavailable";
+            }
+        }
+
+        loadCount();
+    </script>
+</body>
+</html>
